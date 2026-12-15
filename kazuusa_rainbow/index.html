@@ -86,6 +86,14 @@ button.cube{animation:pulse 1.5s infinite alternate}
 @media(max-height:460px) and (orientation:landscape){header{height:34px}header button{min-height:29px;padding:.22em .65em}.work{font-size:.92em}.foot{font-size:.94em}}
 header{font-size:clamp(13px,min(4cqw,2.5cqh),20px)}header .pill{padding:.42em .66em}button.cube,.lit{animation-name:shine}@keyframes shine{to{filter:brightness(1.14)}}.grid{font-size:1.12em}.tray.big{font-size:.89em}.board{gap:.72em}.work{justify-content:center;gap:1.16em}.question{justify-content:space-evenly}.piece{position:relative;z-index:2}.piece:active{z-index:4}.piece:after{content:"✦";color:white;font-size:.68em}.talk #stage{flex-basis:4.7em}.eq{font-size:2.2em}.work .eq{font-size:1.65em}.path .eq{font-size:1.47em}@media(max-aspect-ratio:11/10){.question{flex:1.15}.work{flex:2.5;justify-content:space-evenly;gap:0}.talk{height:6.1em}.question>.eq{font-size:2.45em}}@media(min-aspect-ratio:11/10){.work{gap:.6em}.grid{font-size:1em}.board{gap:.4em}.talk #stage{flex:1}}
 #area[data-phase=write] .talk,#area[data-phase=gift] .talk{flex-direction:column;height:76%;gap:0}#area[data-phase=write] #stage,#area[data-phase=gift] #stage{flex:1;width:100%}#area[data-phase=write] #say:before,#area[data-phase=gift] #say:before{display:none}@media(max-aspect-ratio:11/10){#area[data-phase=write] .question,#area[data-phase=gift] .question{flex:2.4}#area[data-phase=write] .work,#area[data-phase=gift] .work{flex:1.65}}.path{max-width:21em}#area[data-phase=compare] .work{justify-content:center;gap:1.5em}.pill{cursor:default}
+button.pushed,.lit.pushed{scale:.91;filter:brightness(1.1);box-shadow:0 1px 0 #b187c0,inset 0 3px 7px #b655912a}
+#say.joy{background:linear-gradient(150deg,#fffef8,#fff3d2);box-shadow:0 0 0 3px white,0 4px 0 #f8bd68;color:#ab4b56}
+#say.joy small{color:#794677}
+#area[data-phase=solved] .question>.eq{position:relative}
+.answer{position:relative;display:inline-block;margin-left:.49em}.maru{position:absolute;width:2.32em;height:2.32em;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg);color:#ff396b;pointer-events:none;filter:drop-shadow(0 1px 1px white)}
+.maru path{stroke-dasharray:1;animation:draw .65s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.maru path{animation:none}}
 </style>
 <body><div id="sky"></div><main id="app"><header></header><div id="area"></div></main><div id="fx"></div>
 <dialog id="prefs"></dialog><canvas id="c"></canvas>
@@ -230,9 +238,54 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});w
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(!prefs.open)e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{const x=e.touches[0].clientX;if(!prefs.open&&(x<11||x>innerWidth-11))e.preventDefault()},{passive:false});
+// Press feedback survives replacement of the tapped button.
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function motes(x,y,win=false){
+ if(reduced.matches)return;
+ const n=win?12:6;
+ for(let i=0;i<n;i++){
+  const d=document.createElement('span'),a=(i+Math.random()*.4)*2*Math.PI/n,r=win?rand(42,77):rand(23,42);
+  d.textContent=win&&i%3===0?'♥':'✦';
+  d.style.cssText='position:fixed;pointer-events:none;z-index:12;line-height:1;text-shadow:0 0 3px white;color:'+['#ff598f','#ffba16','#9060f5'][i%3]+';left:'+x+'px;top:'+y+'px;font-size:'+(win?21:14)+'px';
+  document.body.append(d);
+  d.animate([{transform:'translate(-50%,-50%) scale(.2)'},{offset:.42,opacity:1,transform:'translate(-50%,-50%) translate('+r*.65*Math.cos(a)+'px,'+r*.65*Math.sin(a)+'px) scale(1.15)'},{opacity:0,transform:'translate(-50%,-50%) translate('+r*Math.cos(a)+'px,'+(r*Math.sin(a)-8)+'px) scale(.6)'}],{duration:win?730:360,easing:'ease-out'}).onfinish=()=>d.remove()
+ }
+}
+const pressed=new Map();
+function release(e){
+ const el=pressed.get(e.pointerId);if(!el)return;
+ pressed.delete(e.pointerId);el.classList.remove('pushed');
+ if(el.isConnected&&!reduced.matches)el.animate([{scale:'.91'},{scale:'1.06',offset:.55},{scale:'1'}],{duration:225,easing:'ease-out'})
+}
+document.addEventListener('pointerdown',e=>{
+ let el=e.target.closest('button:enabled,[data-do="tick"].lit');if(!el||e.button!==0)return;
+ pressed.set(e.pointerId,el);el.classList.add('pushed');motes(e.clientX,e.clientY);
+ if(!el.matches('.piece,[data-do="sound"]')){sound();if(S.settings.voice)AC.tap()}
+},true);
+for(const event of ['pointercancel','pointerup'])document.addEventListener(event,release,true);
+window.addEventListener('blur',()=>{for(const pointerId of pressed.keys())release({pointerId})});
+function cheer(big=false){
+ const node=$('#say'),stage=$('#stage'),target=$('.question>.eq')||$('.question>h2');
+ if(!node)return;
+ const r=stage.getBoundingClientRect();motes(r.left+r.width/2,r.top+r.height*.52,true);
+ node.classList.add('joy');
+ if(!reduced.matches){
+  node.animate([{transform:'scale(.86)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:370});
+  if(target)target.animate([{transform:'scale(.94)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:430});
+ }
+ if(!big){jump();return}
+ if(p==='solved'){
+  const flower=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  flower.setAttribute('viewBox','0 0 100 100');flower.setAttribute('aria-hidden','true');flower.setAttribute('class','maru');
+  let d='';for(let i=0;i<=240;i++){let t=i*Math.PI/120,f=43-4*Math.cos(10*t);d+=(i?'L':'M')+(50+f*Math.cos(t)).toFixed(1)+' '+(50+f*Math.sin(t)).toFixed(1)}
+  flower.innerHTML='<path d="'+d+' M50 17a33 33 0 1 1 -0.1 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" pathLength="1"/>';
+  target.querySelector('.answer').append(flower)
+ }
+}
+
 function party(n=24){$('#fx').replaceChildren();jump();for(let i=0;i<n;i++){
-const d=document.createElement('i');d.textContent=pick(['🌸','⭐','🩷','✨','🌼']);d.style.left=rand(2,95)+'%';d.style.top='-40px';$('#fx').append(d);
-d.animate([{transform:'translate(0,0)'},{transform:'translate('+rand(-80,80)+'px,115vh) rotate(390deg)'}],{delay:rand(0,550),duration:rand(1100,2100)}).onfinish=()=>d.remove()}}
+const d=document.createElement('i');d.textContent=pick(['🌸','⭐','🩷','✨','🌼']);d.style.left=(p==='solved'?(i%2?rand(0,8):rand(87,94)):rand(2,95))+'%';d.style.top='-40px';$('#fx').append(d);
+d.animate([{transform:'translate(0,0)'},{transform:'translate('+(p==='solved'?rand(-12,12):rand(-80,80))+'px,115vh) rotate(390deg)'}],{delay:rand(0,550),duration:rand(1100,2100)}).onfinish=()=>d.remove()}}
 function btn(id,label,cl='sub'){return '<button class="'+cl+'" data-do="'+id+'">'+label+'</button>'}
 const major=(id,title)=>btn(id,title,'major'),stage='<div id="stage"><span class="fallback">🐰</span></div>';
 function header(){
@@ -273,17 +326,17 @@ line=M+'と いくつで 10？';speech=read+YOMI[M]+'と いくつで じゅう�
 case 'moved':
 line='いくつ おひっこし した？';small='おうちの あおを かぞえよう';body=board()+keys()+btn('count','ゆびで かぞえる');break;
 case 'left':
-line='おそとに いくつ のこった？';small=M+' と '+need+' で 10！';speech=YOMI[M]+'と '+YOMI[need]+'で じゅう！ おそとに いくつ のこったかな？';body=board()+'<div class="row">'+btn('count','かぞえる')+'<b>'+m+' → '+need+' と ？</b></div><div class="keys">'+list(9,i=>btn('n'+(i+1),i+1,''))+'</div>';break;
+line='おそとに いくつ のこった？';small=M+' と '+need+' で 10！';speech='そう！ '+YOMI[M]+'と '+YOMI[need]+'で じゅう！ おそとに いくつ のこったかな？';body=board()+'<div class="row">'+btn('count','かぞえる')+'<b>'+m+' → '+need+' と ？</b></div><div class="keys">'+list(9,i=>btn('n'+(i+1),i+1,''))+'</div>';break;
 case 'total':
-mode='ten';line='10 と '+rest+' で いくつ？';speech='じゅうと '+YOMI[rest]+'で、いくつ？';body='<div class="card board"><div class="eq">10 ＋ '+rest+' ＝ ？</div><div class="row"><b class="ten">10</b><div class="tray big">'+list(rest,()=>'<div class="cube aqua outside"></div>')+'</div></div></div>'+keys(true)+btn('count','10 から かぞえる');break;
+mode='ten';line='10 と '+rest+' で いくつ？';small='のこりも わかったね！';speech='よく みつけたね！ じゅうと '+YOMI[rest]+'で、いくつ？';body='<div class="card board"><div class="eq">10 ＋ '+rest+' ＝ ？</div><div class="row"><b class="ten">10</b><div class="tray big">'+list(rest,()=>'<div class="cube aqua outside"></div>')+'</div></div></div>'+keys(true)+btn('count','10 から かぞえる');break;
 case 'mental':case 'solo':case 'direct':
 line=p==='mental'?'10を つくって みよう！':'いくつに なるかな？';speech=read+line;body=keys(true)+help;break;
 case 'solved':
-mode='won';title=eq(sum);line=sum+'ちゃんに なったよ！';small='10 と '+rest+' で '+sum;speech=read+YOMI[sum]+'！ できたね！';body='<div class="card board"><div class="row"><span class="ten">10</span><div class="tray big">'+list(rest,()=>'<div class="cube aqua"></div>')+'</div></div><div>'+M+' ＋ '+need+' ＝ 10　　 10 ＋ '+rest+' ＝ '+sum+'</div></div>'+major('next',S.j?'みちを えらぶ':'したの しきへ　▶');break;
+mode='won';title=eq('<span class="answer">'+sum+'</span>');line=pick(['やったね！','ばっちり！','おみごと！','だいせいかい！']);small=sum+'ちゃんに なったよ！';speech=line+' '+read+YOMI[sum]+'！';body='<div class="card board"><div class="row"><span class="ten">10</span><div class="tray big">'+list(rest,()=>'<div class="cube aqua"></div>')+'</div></div><div>'+M+' ＋ '+need+' ＝ 10　　 10 ＋ '+rest+' ＝ '+sum+'</div></div>'+major('next',S.j?'みちを えらぶ':'したの しきへ　▶');break;
 case 'compare':
 title='<h2>'+circ[S.i]+'　ふたつの みち</h2>';line='こたえが おおきいのは<br>どっちかな？';body=pairs[S.i].map(([x,y],i)=>'<button class="path" data-do="path'+i+'"><strong>'+(i?'した':'うえ')+'</strong><span class="eq">'+x+'＋'+y+'＝'+(x+y)+'</span><span class="ten">10</span><span class="mini">'+list(x+y-10,()=>'<i></i>')+'</span></button>').join('');break;
 case 'write':{
-mode='cross';let [x,y]=pairs[S.i][winner()];title='<h2>にじの はしが できたよ！</h2>';line='しゅくだいの '+circ[S.i]+' に<br>こたえを かこう！';speech='にじの はしが できたよ！ しゅくだいの '+YOMI[S.i+1]+'ばんに こたえを かこう。';body='<div class="card"><div class="eq">'+x+'＋'+y+'＝<span class="pink">'+(x+y)+'</span></div><div>✎　'+circ[S.i]+' に かいたら おしてね</div></div>'+major('written','かいたよ！');break}
+mode='cross';let [x,y]=pairs[S.i][winner()];title='<h2>にじの はしが できたよ！</h2>';line='しゅくだいの '+circ[S.i]+' に<br>こたえを かこう！';speech='よく くらべたね！ にじの はしが できたよ！ しゅくだいの '+YOMI[S.i+1]+'ばんに こたえを かこう。';body='<div class="card"><div class="eq">'+x+'＋'+y+'＝<span class="pink">'+(x+y)+'</span></div><div>✎　'+circ[S.i]+' に かいたら おしてね</div></div>'+major('written','かいたよ！');break}
 case 'gift':
 mode='cross';title='<h2>'+names[S.i]+'を みつけた！</h2>';line='ピクニックに もっていこう！';body='<div class="gift">'+gifts[S.i]+'</div>'+major('advance',S.i===9?'ピクニックへ！':circ[S.i+1]+' の しまへ　▶');speech=names[S.i]+'を みつけたよ！ '+line;break;
 }
@@ -301,11 +354,11 @@ if(['direct','mental','solo','predict'].includes(p)){S.moved=0;change('move');re
 promptLine(p==='moved'?'なかの あおを かぞえよう':p==='left'?'そとの あおを かぞえよう':'10の つぎから かぞえよう');
 countHelp();return
 }
-AC.sparkle();jump();
-if(p==='predict'||p==='moved'){let guessed=p==='predict';S.moved=need;change('left');
+AC.sparkle();
+if(p==='predict'||p==='moved'){let guessed=p==='predict';S.moved=need;change('left');cheer();
 if(guessed)document.querySelectorAll('.in').forEach((x,i)=>x.animate([{transform:'translateY(45px) scale(.75)'},{transform:'none'}],{duration:310,delay:i*80}))}
-else if(p==='left')change('total');
-else{if(!S.help)S.skill[M]=Math.min(3,(S.skill[M]||0)+1);change('solved');party(12)}
+else if(p==='left'){change('total');cheer()}
+else{if(!S.help)S.skill[M]=Math.min(3,(S.skill[M]||0)+1);change('solved');party(12);cheer(true)}
 }
 function countHelp(){
 S.help=true;save();const blocks=[...document.querySelectorAll(p==='moved'?'.in':'.outside')];count=0;
@@ -321,7 +374,7 @@ else if(p==='total')promptLine('さいごに いった かずは？');else $('#s
 }
 function move(piece,x,y){
 let slot=$('.cell');if(!slot||!piece.isConnected||p!=='move')return;
-let r=slot.getBoundingClientRect();slot.className='cube aqua in';piece.remove();S.moved++;save();AC.count(S.moved);
+let r=slot.getBoundingClientRect();slot.className='cube aqua in';piece.remove();S.moved++;save();sound();AC.count(S.moved);
 slot.animate([{transform:'translate('+(x-r.x-r.width/2)+'px,'+(y-r.y-r.height/2)+'px) scale(.8)'},{transform:'none'}],{duration:220,easing:'ease-out'});
 if(S.moved===need){let grid=$('.grid');AC.magic();jump();setTimeout(()=>{if(grid.isConnected&&p==='move')change('moved')},280)}
 }
@@ -339,7 +392,7 @@ document.addEventListener('click',e=>{
 let el=e.target.closest('[data-do]');if(!el){if(e.target.matches('.piece')&&!e.detail)move(e.target,innerWidth/2,innerHeight*.6);return}
 const id=el.dataset.do;
 if(id==='sound'){S.settings.voice=S.settings.bgm=!S.settings.voice;save();if(!S.settings.voice)quiet();else{sound();AC.applyBgm();say(lastLine)}header();return}
-sound();AC.tap();
+sound();if(!e.detail&&S.settings.voice)AC.tap();
 if(id==='prefs')return settings();
 if(id==='close')return prefs.close();
 if(id==='reset'||id.startsWith('set')){
@@ -357,7 +410,7 @@ if(id==='next'){if(!S.j){S.j=1;startQ()}else change('compare');return}
 if(/^n\d/.test(id))return answer(+id.slice(1),el);
 if(id.startsWith('path')){
 if(+id.slice(-1)!==winner()){promptLine('10は おなじ。あおが おおいのは？');document.querySelectorAll('.mini').forEach(x=>x.classList.add('lit'));return}
-change('write');AC.fanfare();party();return}
+change('write');AC.fanfare();party();cheer(true);return}
 if(id==='written'){change('gift');AC.magic();party(14);return}
 if(id==='advance'){if(S.i===9){change('end');AC.fanfare();party(60)}else{S.i++;S.j=0;startQ()}return}
 if(id==='celebrate'){party(44);AC.fanfare()}
@@ -664,7 +717,19 @@ show3=next=>{
  hero.root.position.set(0,.03,world.visible?.8:0);hero.root.scale.setScalar(crossing.visible?.93:1.56);
  friends.forEach(b=>b.setHappy(['won','end','cross'].includes(mode)));resize3()
 };
-jump=()=>{for(let b of bunnies)if(b.root.visible&&!b.hopping)b.hop({h:.35})};
+jump=()=>{
+ const state=mode,stamp=area.firstChild;
+ for(const b of bunnies){
+  if(!b.root.visible||(!world.visible&&b.root.parent===world))continue;
+  b.setHappy(true);
+  if(!b.hopping&&!reduced.matches)b.hop({h:state==='won'?.95:.41,dur:.39}).then(()=>{
+   if(stamp.isConnected&&state==='won')b.hop({h:.65,dur:.32})
+  });
+  if(state==='ten'||state==='guide'||state==='home'){
+   clearTimeout(b.smileTimer);b.smileTimer=setTimeout(()=>{if(mode===state)b.setHappy(false)},900)
+  }
+ }
+};
 show3(sceneMode);
 function frame(t){
  requestAnimationFrame(frame);if(document.hidden||t-prev<30)return;
