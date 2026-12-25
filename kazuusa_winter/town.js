@@ -37,5 +37,14 @@ function icon(d,k,c){
  }else{
  v=box(30,58,27,32)+box(53,40,33,48,3,'#ffcb67')+box(65,40,9,46)+box(17,74,85,24,12)+`<path fill="none" stroke-width="6" d="M20 108H98Q113 108 112 94M35 98v10m50-10v10"/>`+star(45,81,10);
  }
- return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="108" rx="49" ry="9" fill="#8989cb" opacity=".28"/><g stroke="#805378" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${v}</g></svg>`;
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="108" rx="49" ry="9" fill="#8989cb" opacity=".28"/><g fill="none" stroke="#805378" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${v}</g></svg>`;
+}
+
+function trail(d,count){
+ const path='M 4 62 Q 12 58 21 58 T 37 61 Q 48 65 49 48 Q 48 65 58 63 T 77 58 Q 97 53 86 76 T 66 80 Q 52 73 48 78 T 27 80 Q 11 85 11 73 T 21 58';
+ return `<svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+ <path d="${path}" stroke="white" opacity=".68" stroke-width="4"/>
+ <path d="${path}" stroke="${colors[d]}" opacity=".29" stroke-width="3"/>
+ <path d="${path}" stroke="white" stroke-dasharray=".45 1.6" stroke-linecap="round" stroke-width=".6"/></svg>`+
+ places.map(([x,y],k)=>k<count?'':`<div class="spot ${k===count?'soon':''}" style="left:${x}%;top:${y}%">${k===count?'★':k===9?'♛':'✧'}</div>`).join('')
 }

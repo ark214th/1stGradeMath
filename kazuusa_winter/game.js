@@ -55,7 +55,7 @@ function home(){
  return `<button aria-label="${things[k]}" data-id="item${k}" class="house ${k===fresh?'land':''}" style="left:${x}%;top:${y}%;z-index:${Math.floor(y/10)};width:min(${k===9?22:k===4?11:16}cqw,${k===9?21:k===4?14:19}cqh)">${icon(d,k,c)}</button>`
  }).join('');
  view('home',head(btn('map','🗺 まちの ちず'),btn('settings','⚙ せってい'))+
- '<h1><small>かずうさの</small>ゆきまつり</h1><div class="row region">'+btn('prev','◀')+'<div class="pill">'+districts[d]+'　'+count+'/10</div>'+btn('next','▶')+'</div>'+land+
+ '<h1><small>かずうさの</small>ゆきまつり</h1><div class="row region">'+btn('prev','◀')+'<div class="pill">'+districts[d]+'　'+count+'/10</div>'+btn('next','▶')+'</div>'+trail(d,count)+land+
  (count?'<div class="pal">'+rabbit+'</div>':'<div class="host">'+rabbit+'<div class="speech">'+text+'</div></div>')+
  '<footer>'+ (count?'<div class="pill">'+text+'</div>':'')+
  btn('play',nextGift()?'🎁 あける':n===50?(total()===200?'おまつりへ！':'つぎの まちへ'):`<span class="stage">${n?'つづきから':'あそぶ'} ▶<small>${label(d)} ${num(n+1)}</small></span>`,'go')+'</footer>',text.replace('<br>',' '));
