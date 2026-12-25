@@ -1,0 +1,72 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
+body{margin:0;background:#adbaf7 url(snow.webp) center/cover fixed;overflow:hidden;overscroll-behavior:none;color:#5f467f;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:900;text-align:center}
+main{position:fixed;inset:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));margin:auto;max-width:145vh;container-type:size}
+main>section{position:absolute;inset:0;font-size:min(3.1cqw,3.45cqh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqh}
+button,.pill,a{display:inline-flex;align-items:center;justify-content:center;gap:.3em;color:inherit;font:inherit;background:linear-gradient(white,#fff5fb);border:.14em solid white;border-radius:4em;padding:.38em .88em;box-shadow:0 .19em #c6b5eb,0 .35em .6em #64539830;cursor:pointer;text-decoration:none;transition:transform .12s;white-space:nowrap}
+button:active,a:active{transform:translateY(.15em) scale(.93);filter:brightness(1.08)}
+.go{background:linear-gradient(#ff94b8,#f24b93);color:white;text-shadow:0 .06em #b34876;box-shadow:0 .17em #c73d80,0 .3em .55em #c73d8044;font-size:1.23em;padding:.4em 1.3em}
+.blue{background:linear-gradient(#7ae0e8,#3bb5d9);color:white;box-shadow:0 .17em #518dc7;text-shadow:0 .07em #507ba7}
+header,footer,.row{display:flex;align-items:center;justify-content:center;gap:.5em}
+header,footer{width:98%;justify-content:space-between;font-size:.84em;z-index:10}
+header{position:absolute;top:0}footer{position:absolute;bottom:1%;justify-content:center}
+h1,h2,p{margin:0}
+h1{position:absolute;top:8%;font-size:1.95em;letter-spacing:.02em;color:#ef548b;-webkit-text-stroke:.17em white;paint-order:stroke fill;filter:drop-shadow(0 .07em #9f68b5) drop-shadow(0 .08em .15em #534a8b44);line-height:1.25}
+h1 small{display:block;font-size:.46em;color:#8153b1;letter-spacing:.15em}
+.region{position:absolute;top:24%;font-size:.87em}
+.bunny{width:min(20cqw,22cqh);animation:float 3s ease-in-out infinite;pointer-events:none}
+.host{position:absolute;top:40%;display:flex;align-items:center;gap:.5em}
+.speech,.card{background:#fffdf9f7;border:.22em solid white;border-radius:1.5em;padding:.7em 1em;box-shadow:0 .3em #dfcbf4,0 .6em 1em #65459225;line-height:1.55}
+.card{width:min(92%,32em);display:flex;flex-direction:column;align-items:center;gap:1.7cqh;animation:pop .28s ease-out}
+.house{position:absolute;padding:0;background:none;border:0;box-shadow:none;translate:-50% -90%;width:min(17cqw,19cqh);filter:drop-shadow(0 .12em white)}
+.house svg{width:100%;overflow:visible}.house.land{animation:pop .65s}.spin{transform-origin:60px 51px;animation:turn 9s linear infinite}
+.preview{width:min(38cqw,32cqh);animation:float 3s infinite}
+.swatch{width:2.2em;height:2.2em;padding:0;color:white;font-size:1.15em}
+.chosen{outline:.15em solid #875bbb}
+.stage{font-size:1.1em;line-height:1.15}.stage small{font-size:.63em;display:block}
+.board{width:min(93%,35em);margin-top:6cqh}
+.stars{font-size:1.37em;color:#dbcfee;letter-spacing:.14em;line-height:1.2}
+.gold{color:#ffb629;text-shadow:0 .05em #e18350}
+.eq{font:bold min(10cqw,11cqh)/1.24 system-ui;color:#6c548f;letter-spacing:.04em}
+.pink{color:#e44887}.cyan{color:#238bae}
+.guide{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:12cqh}
+.guide img{width:12cqh}
+.keys,.frames{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4cqh 1.5cqw}
+.keys button{font-size:1.46em;width:min(14cqw,12cqh);height:min(14cqw,10cqh);border-radius:.58em;padding:0;color:#76529c}
+.keys button:nth-child(even){background:linear-gradient(white,#e0f9ff)}
+.keys button:disabled{opacity:.4}
+.frames{padding:.32em;background:#eae1fc;gap:.18em;border-radius:.62em}
+.frames button{padding:0;width:min(7cqw,7.3cqh);height:min(7cqw,7.3cqh);border-radius:.4em;border:.09em solid white;background:#d4c8ed;color:white;box-shadow:none;font-size:1.12em}
+.frames .rose{background:linear-gradient(#ffb5c9,#f56099)}
+.frames .ice{background:linear-gradient(#85eae8,#49b4e3)}
+.frames .gone{background:#fff;opacity:.66;color:#81659a}
+.frames .tap{outline:.11em solid #ffac2f;animation:pulse .9s infinite alternate;z-index:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqh 2cqw}
+.grid button{border-radius:1em;flex-direction:column;padding:.68em}.grid svg{width:3em}.grid small{font-size:.78em}
+.review{display:grid;grid-template-columns:repeat(10,1fr);gap:.45em;font-size:.88em}
+.review button{padding:.25em;width:2.55em;height:2.55em}
+#snow,#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+i{position:absolute;font-style:normal;color:white;animation:fall linear infinite}
+#fx i{animation:bang .95s ease-out forwards;font-size:clamp(20px,4vw,46px);text-shadow:0 1px 3px white}
+output{position:fixed;top:0;background:white;color:#ad216c;left:0;right:0}
+.wrong{animation:shake .28s}.hop{animation:pop .46s}
+@keyframes pop{0%{transform:scale(.68);opacity:.3}65%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes float{50%{transform:translateY(-5%) rotate(3deg)}}
+@keyframes shake{25%,75%{transform:translateX(-10%)}50%{transform:translateX(10%)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes pulse{to{transform:scale(.89)}}
+@keyframes fall{from{transform:translateY(-5vh)}to{transform:translate(5vw,105vh)}}
+@keyframes bang{to{transform:translate(var(--x),var(--y)) rotate(220deg);opacity:0}}
+@container (max-aspect-ratio:1/1){
+ h1{top:10%;font-size:2.35em}.region{top:25%}.board{gap:2.8cqh}.go{font-size:1.35em}
+ .guide img{width:17cqw}.house{width:20cqw}footer{bottom:4%}
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;mix-blend-mode:soft-light}
+body[data-d="0"]:before{background:#ffa9b7}
+body[data-d="1"]:before{background:#54e9ff}
+body[data-d="2"]:before{background:#ba6dfd}
+body[data-d="3"]:before{background:#ffb93e}
+.pal{position:absolute;left:4%;top:28%}.pal img{width:min(10cqw,12cqh)}
+.region{top:20%;z-index:8;font-size:.77em}
+h1{top:5%}
+.board:has(.frames){animation:none}
+@container (max-aspect-ratio:1/1){.region{top:21%}h1{top:8%}}
