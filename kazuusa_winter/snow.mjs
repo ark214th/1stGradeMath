@@ -1,4 +1,4 @@
-import {town} from './world.mjs';
+import {town} from './world.mjs?v=4';
 import {palette} from './toys.mjs';
 import {gifts,districts,isDress,buddy} from './village.mjs';
 'use strict';

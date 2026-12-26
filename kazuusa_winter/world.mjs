@@ -1,9 +1,11 @@
+import {software} from './cpu.mjs';
 import {T,group,star,part,ball,dot,tube,box,bar,cookie,animal,shadow,palette,TAU,Batch,light} from './toys.mjs';
 import {build,model,centers,gifts,buddy} from './village.mjs';
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n)),mix=(a,b,t)=>a+(b-a)*t;
 const V=T.Vector3;
 export function town(canvas,S,action){
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
+ const renderer=gl ? new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true}) : software(canvas);
  const sc=new T.Scene(),batch=new Batch(sc),{sky,sun,rim}=light(sc);
  const cam=new T.OrthographicCamera(-7,7,5,-5,.1,130);
  const screen=new V(),aim={x:0,z:0,w:14},at={...aim},touches=new Map();
@@ -50,8 +52,8 @@ export function town(canvas,S,action){
   mode='lesson';root=group();const {a,b,sub}=q,large=Math.max(a,b),small=Math.min(a,b),p=sub?a-10:10-large;
   const left=sub?10-Math.max(0,moves-p):large+moves,right=sub?Math.max(0,p-moves):small-moves;
   const l=sub&&moves>=p,done=moves>=(sub?b:p);
-  const mascot=animal(group(root,-3.5,0,-1.86,.86),'bun',palette[S.color],S.suit);
-  const other=animal(group(root,3.56,0,-1.86,.78),sub?'bear':'bun',0x37b9e3,sub?1:0);
+  const mascot=animal(group(root,-3.5,0,-1.50,.86),'bun',palette[S.color],S.suit);
+  const other=animal(group(root,3.56,0,-1.50,.78),sub?'bear':'bun',0x37b9e3,sub?1:0);
   const seats=[],tops=[],chips=[];
   for(let row=0;row<2;row++){
    const x=row?2.75:-2.75,co=row?0x49bfe0:0xfb75a6;
@@ -96,12 +98,12 @@ export function town(canvas,S,action){
  }
  function frame(ms){
   requestAnimationFrame(frame);
-  if(paused||(!dirty&&ms-last<31))return;
-  const dt=Math.min(.072,(ms-last)/1000);clock+=dt;last=ms;
+  if(paused||(!dirty&&ms-last<(renderer.cpu?47:31)))return;
+  const dt=Math.min(.16,(ms-last)/1000);clock+=dt;last=ms;
   let t=clock;
   if(mode==='lesson'){
    const w=Math.max(11.86,aspect*5.45);
-   camera(0,.06,w,.45,.87);modelFn(t)
+   camera(0,.06,w,.92,.87);modelFn(t)
   }else if(mode==='preview'){
    camera(0,0,Math.max(5.1,aspect*5.76),1.33,.36);modelFn(t)
   }else{
