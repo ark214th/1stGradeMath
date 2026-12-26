@@ -74,3 +74,6 @@ output{position:absolute;top:0;background:white;color:#ad216c;left:0;right:0}
  .list{font-size:.82em}.grid button{padding:.85em .55em}
  .next{font-size:.79em}.corner{font-size:.79em}
 }
+body[data-page=home] .brand{font-size:1.21em}
+body[data-page=home] .guide{bottom:14%}
+@media (orientation:portrait){body[data-page=home] .brand{font-size:1.43em}body[data-page=home] .guide{bottom:11%}}

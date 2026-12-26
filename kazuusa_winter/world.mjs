@@ -1,6 +1,6 @@
 import {software} from './cpu.mjs';
-import {T,group,star,part,ball,dot,tube,box,bar,cookie,animal,shadow,palette,TAU,Batch,light} from './toys.mjs';
-import {build,model,centers,gifts,buddy} from './village.mjs';
+import {T,group,star,part,ball,dot,tube,box,bar,cookie,animal,shadow,palette,TAU,Batch,light} from './toys.mjs?v=5';
+import {build,model,centers,gifts,buddy} from './village.mjs?v=5';
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n)),mix=(a,b,t)=>a+(b-a)*t;
 const V=T.Vector3;
 export function town(canvas,S,action){
@@ -10,7 +10,7 @@ export function town(canvas,S,action){
  const cam=new T.OrthographicCamera(-7,7,5,-5,.1,130);
  const screen=new V(),aim={x:0,z:0,w:14},at={...aim},touches=new Map();
  let v,mode='town',focus,root,modelFn,quiz,aspect=1,scale=1,clock=0,last=0,hop=0,walk=null,target,night=false,show=0,spin=0,pinch=0,elapsed=0,first=true,selected,dirty=true;
- let partyDistrict=-1,snack=null,stars=[],flying=[],paused=false;
+ let picked=null,partyDistrict=-1,snack=null,stars=[],flying=[],paused=false;
  function reset(){v=build(S);root=v.world;flying=[];snack=null;dirty=true}
  reset();
  function resize(){
@@ -28,7 +28,7 @@ export function town(canvas,S,action){
   screen.set(x,y,z).project(cam);return [(screen.x+1)*canvas.clientWidth/2,(1-screen.y)*canvas.clientHeight/2]
  }
  function look(x,z,w){Object.assign(aim,{x,z,w});if(first){Object.assign(at,aim);first=false}}
- function home(wide=false){mode='town';partyDistrict=-1;root=v.world;selected=null;walk=null;v.hero.position.set(0,.1,2.31);v.hero.rotation.y=0;look(0,0,wide?34:14.6);dirty=true}
+ function home(wide=false){if(mode==='live')hop=clock;mode='town';partyDistrict=-1;root=v.world;selected=null;walk=null;v.hero.position.set(0,.1,2.31);v.hero.rotation.y=0;look(0,0,wide?34:14.6);dirty=true}
  function close(o){
   const x=o.outer.position.x,z=o.outer.position.z;
   look(x,z,9);selected=o;hop=clock;
@@ -51,12 +51,13 @@ export function town(canvas,S,action){
  function lesson(q,moves,open,animate=0){
   mode='lesson';root=group();const {a,b,sub}=q,large=Math.max(a,b),small=Math.min(a,b),p=sub?a-10:10-large;
   const left=sub?10-Math.max(0,moves-p):large+moves,right=sub?Math.max(0,p-moves):small-moves;
+  const side=!sub&&a<b?-1:1;
   const l=sub&&moves>=p,done=moves>=(sub?b:p);
-  const mascot=animal(group(root,-3.5,0,-1.50,.86),'bun',palette[S.color],S.suit);
-  const other=animal(group(root,3.56,0,-1.50,.78),sub?'bear':'bun',0x37b9e3,sub?1:0);
+  const mascot=animal(group(root,-3.5*side,0,-1.50,.86),'bun',palette[S.color],S.suit);
+  const other=animal(group(root,3.56*side,0,-1.50,.78),sub?'bear':'bun',0x37b9e3,sub?1:0);
   const seats=[],tops=[],chips=[];
   for(let row=0;row<2;row++){
-   const x=row?2.75:-2.75,co=row?0x49bfe0:0xfb75a6;
+   const x=(row?2.75:-2.75)*side,co=row?0x49bfe0:0xfb75a6;
    const base=group(root,x,0,.72);box(base,co,0,0,0,5.17,.35,2.44);box(base,0xffedc9,0,.18,0,5.03,.095,2.28);
    for(let j=0;j<10;j++){
     const u=j%5-2,z=(j<5?-.55:.55);
@@ -76,14 +77,15 @@ export function town(canvas,S,action){
   const start=clock;
   let take;
   if(animate===1&&sub){take=group(root);cookie(take,0,0,0)}
-  const xx=sub&&moves>p?-2.75+left%5-2:2.75+right%5-2,zz=.72+((sub&&moves>p?left:right)<5?-.55:.55);
+  const xx=picked?.x??(sub&&moves>p?-2.75+left%5-2:2.75*side+right%5-2),zz=picked?.z??(.72+((sub&&moves>p?left:right)<5?-.55:.55));
+  picked=null;
   modelFn=t=>{
    mascot.pose(t,.28,animate===2);other.pose(t+.44,.35,animate===2);
    for(let o of chips)o.position.y=.51+.067*Math.sin(t*7);
    const f=Math.min(1,(t-start)*3.8);
    if(animate===1){
     if(take){take.position.set(mix(xx,3.6,f),.44+1.64*Math.sin(f*Math.PI),mix(zz,-1.6,f));take.visible=f<1}
-    else if(token){token.o.position.set(mix(xx+2.75,token.x+2.75,f),.46+Math.sin(f*Math.PI)*1.48,mix(zz,token.z,f)-.72)}
+    else if(token){token.o.position.set(mix(xx+2.75*side,token.x+2.75*side,f),.46+Math.sin(f*Math.PI)*1.48,mix(zz,token.z,f)-.72)}
    }
   };
   quiz={seats,open,done};dirty=true
@@ -99,7 +101,7 @@ export function town(canvas,S,action){
  function frame(ms){
   requestAnimationFrame(frame);
   if(paused||(!dirty&&ms-last<(renderer.cpu?47:31)))return;
-  const dt=Math.min(.16,(ms-last)/1000);clock+=dt;last=ms;
+  const dt=Math.min(.16,(ms-last)/1000);clock+=mode==='live'?Math.min(.5,(ms-last)/1000):dt;last=ms;
   let t=clock;
   if(mode==='lesson'){
    const w=Math.max(11.86,aspect*5.45);
@@ -159,8 +161,8 @@ export function town(canvas,S,action){
  function tap(x,y){
   if(mode==='lesson'){
    if(!quiz.open){action('open');return}
-   let hit=quiz.seats.filter(s=>s.active).some(s=>{let [u,v]=point(s.x,s.y,s.z);return Math.hypot(u-x,v-y)<.71/scale});
-   if(hit)action('take');else if(!quiz.done)action('point');
+   let hit=quiz.seats.filter(s=>s.active).find(s=>{let [u,v]=point(s.x,s.y,s.z);return Math.hypot(u-x,v-y)<.71/scale});
+   if(hit){picked=hit;action('take')}else if(!quiz.done)action('point');
    return
   }
   if(mode==='preview'){spin+=.91;return}

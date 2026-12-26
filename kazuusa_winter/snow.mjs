@@ -1,6 +1,6 @@
-import {town} from './world.mjs?v=4';
-import {palette} from './toys.mjs';
-import {gifts,districts,isDress,buddy} from './village.mjs';
+import {town} from './world.mjs?v=5';
+import {palette} from './toys.mjs?v=5';
+import {gifts,districts,isDress,buddy} from './village.mjs?v=5';
 'use strict';
 const $=s=>document.querySelector(s), main=$('main'), key='kazuusa_snow_2026_v1';
 let S={d:0,n:[0,0,0,0],paint:[[],[],[],[]],sound:true,voice:false,writing:[false,false,false,false],skill:{}};
@@ -73,7 +73,7 @@ function home(keep=false){
  const i=S.paint[d].length;
  let next=i===10?'まちの かんせい！':gifts[d][i][0];
  const play=pending()?'🎁 あける':n===50?(built()===40?'ライブへ ♪':'つぎの まちへ'):S.writing[d]?'かみに かく':n?'つづきから ▶':'あそぶ ▶';
- show('home',head(btn('map','📖 えらぶ'),row(btn('night',S.night?'☀':'☾','icon')+btn('settings','⚙','icon')))+
+ show('home',head(btn('map','📖 プリント'),row(btn('night',S.night?'☀':'☾','icon')+btn('settings','⚙','icon')))+
  '<h1 class="brand"><small>かずうさの</small>きらきらスノータウン</h1>'+
  '<div class="stack tools">'+btn('plus','＋','icon')+btn('minus','−','icon')+btn('wide','🗺','icon')+btn('center','⌂','icon')+'</div>'+
  '<div class="pill guide">'+(i===10?'★ '+next:stars(n%5)+'　'+(pending()?'できたよ！':'つぎは')+' '+next)+'</div>'+
@@ -115,7 +115,7 @@ function prompt(){
  if(phase===2)return q.sub?'いくつ とると 10 に なる？':'あと いくつで 10 に なる？';
  if(step===goal())return q.sub?'のこった クッキーは いくつ？':'10 と '+(Math.min(q.a,q.b)-step)+' で いくつ？';
  if(phase===1){
-  if(!q.sub)return 'みぎの ほしを あと '+(goal()-step)+'こ うつそう';
+  if(!q.sub)return (q.a<q.b?'ひだり':'みぎ')+'の ほしを '+(goal()-step)+'こ うつして 10 に しよう';
   if(step<pivot())return 'みぎの クッキーを '+(pivot()-step)+'こ あげよう';
   return '10 から あと '+(goal()-step)+'こ あげよう'
  }
@@ -143,7 +143,7 @@ function answer(v,el){
   if(miss>=2){step=0;open=true;phase=1;quiz();return}
   el.disabled=true;$('#line').textContent='もういちど やってみよう！';say($('#line').textContent);open=true;world.lesson(q,step,true);return
  }
- if(!miss&&(!helped||level<2))S.skill[skill]=Math.min(4,level+1);
+ if(!miss)S.skill[skill]=helped&&level>=2?1:Math.min(4,level+1);
  if(review<0)S.writing[d]=true;save();written();sparkle();beep(990,.29)
 }
 function written(){

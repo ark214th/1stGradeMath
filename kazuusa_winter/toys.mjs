@@ -139,7 +139,7 @@ export function house(g,c,kind,style=0,sign=0){
  box(g,S,0,.09,1.22,.99,.18,.5);
  const chimney=group(g,.83,1.98,-.51);box(chimney,0xc16d6d,0,0,0,.36,1.05,.36);box(chimney,W,0,.55,0,.49,.14,.49);
  if(style===1||kind==='dome'){
-  ball(g,c,0,1.59,0,1.58,1.04,1.39);ball(g,S,0,1.79,0,1.49,.97,1.31)
+  ball(g,c,0,1.77,0,1.58,.89,1.39);ball(g,S,0,1.91,0,1.49,.86,1.31)
  }else{
   for(let i of [-1,1]){
    const roof=group(g,i*.727,2.01,0);roof.rotation.z=-i*.57;
@@ -152,7 +152,7 @@ export function house(g,c,kind,style=0,sign=0){
   const x=i*.297,h=group(g,x,1.42,1.157);h.rotation.x=.34;
   box(h,i%2?W:c,0,0,0,.303,.107,.61);ball(h,i%2?W:c,0,-.05,.27,.153,.155,.091)
  }
- const logo=group(g,0,2.05,1.15,.85);
+ const logo=group(g,0,2.05,style===1||kind==='dome'?1.43:1.22,.85);
  if(kind==='cake'&&!sign)cake(group(logo,0,-.34,0,.46),P);
  else if(kind==='bread'&&!sign)for(let i=-1;i<=1;i++)ball(logo,0xf6a54c,i*.24,0,0,.27,.32,.24);
  else if(sign===1)bow(logo,c,0,0,0,1.04);

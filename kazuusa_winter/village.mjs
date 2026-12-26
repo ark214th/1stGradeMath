@@ -1,4 +1,4 @@
-import {T,group,part,ball,dot,box,tube,star,animal,pine,shadow,house,lamp,snowman,cake,ride,bow,palette,TAU,bar} from './toys.mjs';
+import {T,group,part,ball,dot,box,tube,star,animal,pine,shadow,house,lamp,snowman,cake,ride,bow,palette,TAU,bar} from './toys.mjs?v=5';
 export const districts=['おかしの まち','おしゃれどおり','ゆきあそびの もり','ゆめの ゆうえんち'];
 export const gifts=[
  'ケーキやさん: cake,こねこの パティシエ:cat,いちごの がいとう:lamp,パティシエの ふく:d1,パンやさん:bread,こぐまの おきゃくさん:bear,キャンディの き:candy,ココアやさん:dome,おかしの くるま:cart,ケーキタワー:tower',
@@ -66,6 +66,12 @@ export function build(S){
   if(Math.hypot(x,z)<3)continue;
   dot(land,j%3?0xc0d9ee:W,x,.073,z,.098,.028,.068)
  }
+ // The five lanterns fill immediately, even on days with just one problem.
+ const row=[];
+ for(let i=-2;i<=2;i++){
+  let a=star(land,H,i*.36,.33+.052*i*i,3.37,.153);
+  a.rotation.x=-.46;row.push(a)
+ }
  const center=tree(0,-1.83,1.55,0x24ad96,true);center.type='magic';
  for(let i=0;i<40;i++){
   const a=i*2.41,y=.44+i*.051,r=1.02-(y-.42)*.325;
@@ -125,6 +131,8 @@ export function build(S){
  }
  function update(t,live,jump){
   const time=live?t*1.34:t;
+  const collected=S.n[S.d]-5*S.paint[S.d].length;
+  row.forEach((g,i)=>{g.tint=live||i<collected?H:0xbad2f4;g.position.y=.33+.052*(i-2)**2+.046*Math.sin(3*t+i);g.rotation.z=.1*Math.cos(4*t+i)});
   for(let [o,fn] of motions)fn(time+o.x,live);
   for(let o of people){
    const a=(Math.cos(t*.94+o.x)+1)*.45;
